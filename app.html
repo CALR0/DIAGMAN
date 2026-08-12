@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DIAGMAN - Silogtran / RNDC</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <img src="icons/icon48.png" alt="" width="34" height="34" />
+          <div>
+            <h1>DIAGMAN - Silogtran / RNDC</h1>
+            <p class="sub">Diagnóstico y envío masivo de manifiestos · procesa una lista y exporta resultados</p>
+          </div>
+        </div>
+        <div class="acciones">
+          <button id="btnVentana" class="ghost oculto" type="button">⤢ Abrir en ventana</button>
+          <button id="btnConfig" class="ghost" type="button">⚙ Configuración</button>
+        </div>
+      </header>
+
+      <div id="aviso" class="banner warn">
+        ⚠️ Esta herramienta realiza <b>envíos reales</b> al ministerio (acto formal),
+        salvo que actives el <b>Modo prueba</b>. Revisa la lista antes de enviar.
+      </div>
+
+      <!-- Configuración (colapsable) -->
+      <section id="config" class="card config oculto">
+        <h2>Configuración</h2>
+        <p class="hint">
+          Se guarda solo en este navegador (<code>chrome.storage.local</code>).
+          Las credenciales del RNDC no se comparten ni salen de tu equipo.
+        </p>
+        <div class="grid">
+          <label>Usuario RNDC
+            <input id="rndcUser" type="text" autocomplete="off" placeholder="USUARIO@2120" />
+          </label>
+          <label>Clave RNDC
+            <input id="rndcPass" type="password" autocomplete="off" placeholder="••••••••" />
+          </label>
+          <label>NIT transportadora
+            <input id="rndcNit" type="text" inputmode="numeric" />
+          </label>
+          <label>Base (Silogtran)
+            <input id="minBase" type="text" />
+          </label>
+          <label class="col2">URL webservice RNDC
+            <input id="rndcUrl" type="text" />
+          </label>
+          <label class="col2">Endpoint Silogtran
+            <input id="minEndpoint" type="text" />
+          </label>
+          <label>Concurrencia
+            <input id="concurrencia" type="number" min="1" max="8" step="1" />
+            <span class="mini">peticiones en paralelo (1–8)</span>
+          </label>
+          <label>Timeout (seg)
+            <input id="timeoutSeg" type="number" min="5" max="60" step="1" />
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check">
+            <input id="verificarRadicado" type="checkbox" />
+            <span>Verificar radicado en el RNDC antes de enviar
+              <span class="mini">(recomendado; requiere credenciales. Si se apaga: “solo enviar”.)</span>
+            </span>
+          </label>
+        </div>
+        <div class="rowbtns">
+          <button id="btnGuardar" class="primary" type="button">Guardar configuración</button>
+          <span id="cfgMsg" class="cfgmsg"></span>
+        </div>
+      </section>
+
+      <!-- Entrada -->
+      <section class="card">
+        <h2>Manifiestos</h2>
+        <p class="hint">Pega los números separados por coma, espacio, tab o salto de línea. Se ignoran duplicados y todo lo que no sea un número.</p>
+        <textarea id="entrada" rows="5" placeholder="Ej.  0101210214, 0101210215&#10;0101210216   0101210217"></textarea>
+        <div class="rowbtns">
+          <span id="contador" class="contador">0 manifiestos detectados</span>
+          <label class="check inline">
+            <input id="modoPrueba" type="checkbox" />
+            <span>Modo prueba (no envía nada)</span>
+          </label>
+          <span class="spacer"></span>
+          <button id="btnLimpiar" class="ghost" type="button">Limpiar</button>
+          <button id="btnEnviar" class="primary" type="button">Procesar</button>
+          <button id="btnCancelar" class="danger oculto" type="button">Cancelar</button>
+        </div>
+      </section>
+
+      <!-- Progreso + resultados -->
+      <section id="panelResultados" class="card oculto">
+        <div class="resumen">
+          <div class="stat"><span class="num" id="statTotal">0</span><span class="lbl">Total</span></div>
+          <div class="stat ok"><span class="num" id="statComp">0</span><span class="lbl">Completados</span></div>
+          <div class="stat pend"><span class="num" id="statPend">0</span><span class="lbl">Pendientes</span></div>
+          <div class="stat proc"><span class="num" id="statProc">0</span><span class="lbl">Procesados</span></div>
+        </div>
+        <div class="progress"><div id="barra" class="barra"></div></div>
+
+        <div class="rowbtns export">
+          <label class="check inline">
+            <input id="soloPend" type="checkbox" />
+            <span>Ver solo pendientes</span>
+          </label>
+          <span class="spacer"></span>
+          <button id="btnCsv" class="ghost" type="button">Exportar CSV</button>
+          <button id="btnJson" class="ghost" type="button">Exportar JSON</button>
+          <button id="btnCopiar" class="ghost" type="button">Copiar tabla</button>
+        </div>
+
+        <div class="tablewrap">
+          <table id="tabla">
+            <thead>
+              <tr><th class="c-man">Manifiesto</th><th class="c-est">Estado</th><th class="c-det">Detalle</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="pie">
+        © <span id="anio"></span> IT Elogia. Todos los derechos reservados.
+      </footer>
+    </div>
+
+    <script src="ministerio.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
